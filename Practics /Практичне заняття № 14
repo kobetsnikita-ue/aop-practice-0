@@ -1,0 +1,132 @@
+# Задача 14.1. 
+
+from collections import deque
+
+
+class Stack:
+    def __init__(self):
+        self._items = deque()
+
+    def push(self, item) -> None:
+        self._items.append(item)
+
+    def pop(self):
+        if self.is_empty():
+            raise IndexError("Стек порожній")
+        return self._items.pop()
+
+    def peek(self):
+        if self.is_empty():
+            raise IndexError("Стек порожній")
+        return self._items[-1]
+
+    def is_empty(self) -> bool:
+        return len(self._items) == 0
+
+
+class Queue:
+    def __init__(self):
+        self._items = deque()
+
+    def enqueue(self, item) -> None:
+        self._items.append(item)
+
+    def dequeue(self):
+        if self.is_empty():
+            raise IndexError("Черга порожня")
+        return self._items.popleft()  
+
+    def front(self):
+        if self.is_empty():
+            raise IndexError("Черга порожня")
+        return self._items[0]
+
+    def is_empty(self) -> bool:
+        return len(self._items) == 0
+
+
+def is_valid_brackets(s: str) -> bool:
+    stack = Stack()
+    pairs = {')': '(', ']': '[', '}': '{'}
+    for char in s:
+        if char in pairs.values():
+            stack.push(char)
+        elif char in pairs:
+            if stack.is_empty() or stack.pop() != pairs[char]:
+                return False
+    return stack.is_empty()
+
+# Задача 14.2
+
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+
+
+class SinglyLinkedList:
+    def __init__(self):
+        self.head = None
+
+    def prepend(self, data) -> None:
+        """Додає елемент на початок списку за O(1)."""
+        new_node = Node(data)
+        new_node.next = self.head
+        self.head = new_node
+
+    def append(self, data) -> None:
+        """Додає елемент у кінець списку за O(N)."""
+        new_node = Node(data)
+        if self.head is None:
+            self.head = new_node
+            return
+
+        current = self.head
+        while current.next is not None:
+            current = current.next
+        current.next = new_node
+
+    def pop_first(self):
+        """Видаляє та повертає перший елемент списку за O(1)."""
+        if self.head is None:
+            raise IndexError("Список порожній")
+
+        value = self.head.data
+        self.head = self.head.next
+        return value
+
+    def pop(self):
+        """Видаляє та повертає останній елемент списку за O(N)."""
+        if self.head is None:
+            raise IndexError("Список порожній")
+
+        if self.head.next is None:
+            value = self.head.data
+            self.head = None
+            return value
+
+        current = self.head
+        while current.next.next is not None:
+            current = current.next
+
+        value = current.next.data
+        current.next = None
+        return value
+
+    def __str__(self) -> str:
+        elements = []
+        current = self.head
+        while current is not None:
+            elements.append(str(current.data))
+            current = current.next
+        return " -> ".join(elements) + " -> None"
+
+
+ll = SinglyLinkedList()
+ll.append(10)
+ll.append(20)
+ll.prepend(5)
+print(ll)           
+print(ll.pop_first())
+print(ll.pop())
+print(ll)
