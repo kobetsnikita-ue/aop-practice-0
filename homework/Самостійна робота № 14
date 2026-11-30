@@ -1,0 +1,31 @@
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+
+
+def has_cycle(head: Node | None) -> bool:
+    """Перевіряє наявність циклу в однозв'язаному списку алгоритмом Флойда."""
+    slow = head
+    fast = head
+
+    while fast is not None and fast.next is not None:
+        slow = slow.next          # крок на 1 вузол
+        fast = fast.next.next     # крок на 2 вузли
+
+        if slow is fast:          # вказівники зустрілися — цикл існує
+            return True
+
+    return False
+
+
+# Перевірка на прикладі з умови: head -> node2 -> node3 -> node2 (цикл)
+head = Node(1)
+node2 = Node(2)
+node3 = Node(3)
+
+head.next = node2
+node2.next = node3
+node3.next = node2  # замикаємо цикл на node2
+
+print(f"Має цикл: {has_cycle(head)}")
