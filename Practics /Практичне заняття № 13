@@ -1,0 +1,41 @@
+# Завдання 13.1
+
+def binary_search(arr: list[int], target: int) -> int:
+    left = 0
+    right = len(arr) - 1
+    
+    while left <= right:
+        mid = left + (right - left) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+            
+    return -1
+
+# Завдання 13.2
+
+def lower_bound(arr: list[int], target: int) -> int:
+    left, right = 0, len(arr)
+    while left < right:
+        mid = left + (right - left) // 2
+        if arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+
+def upper_bound(arr: list[int], target: int) -> int:
+    left, right = 0, len(arr)
+    while left < right:
+        mid = left + (right - left) // 2
+        if arr[mid] <= target:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+
+def count_occurrences(arr: list[int], target: int) -> int:
+    return upper_bound(arr, target) - lower_bound(arr, target)
