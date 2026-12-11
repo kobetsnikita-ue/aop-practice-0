@@ -1,0 +1,128 @@
+from collections import deque
+
+
+def bfs(graph, start):
+  """Обхід графу ушир (Breadth-First Search)."""
+  visited = set([start])
+  queue = deque([start])
+
+  print("Для обходу графу ушир:")
+  while queue:
+    vertex = queue.popleft()
+    print(f"BFS відвідано: {vertex}")
+
+    for neighbor in graph[vertex]:
+      if neighbor not in visited:
+        visited.add(neighbor)
+        queue.append(neighbor)
+
+
+def dfs(graph, start):
+  """Пошук углиб (Depth-First Search)."""
+  visited = set()
+
+  print("\nДля пошуку углиб:")
+
+  def _dfs_recursive(vertex):
+    visited.add(vertex)
+    print(f"DFS відвідано: {vertex}")
+
+    for neighbor in graph[vertex]:
+      if neighbor not in visited:
+        _dfs_recursive(neighbor)
+
+  _dfs_recursive(start)
+
+
+if __name__ == "__main__":
+  graph = [
+      [1, 2],  # сусіди вершини 0
+      [3, 4],  # сусіди вершини 1
+      [5],  # сусіди вершини 2
+      [],  # сусіди вершини 3
+      [5],  # сусіди вершини 4
+      [],  # сусіди вершини 5
+  ]
+  start = 0
+
+  bfs(graph, start)
+  dfs(graph, start)
+# Вивід: 
+# Для обходу графу ушир:
+# BFS відвідано: 0
+# BFS відвідано: 1
+# BFS відвідано: 2
+# BFS відвідано: 3
+# BFS відвідано: 4
+# BFS відвідано: 5
+
+# Для пошуку углиб:
+# DFS відвідано: 0
+# DFS відвідано: 1
+# DFS відвідано: 3
+# DFS відвідано: 4
+# DFS відвідано: 5
+# DFS відвідано: 2
+# Друга Частина 
+
+import heapq
+
+
+def dijkstra_delivery(weighted_graph, start, target):
+  """Знаходить найкоротший маршрут між start та target у зваженому графі."""
+  n = len(weighted_graph)
+  distances = [float('inf')] * n
+  distances[start] = 0
+  previous = [None] * n
+
+  pq = [(0, start)]
+
+  while pq:
+    current_dist, current_vertex = heapq.heappop(pq)
+
+    if current_vertex == target:
+      break
+
+    if current_dist > distances[current_vertex]:
+      continue
+
+    for neighbor, weight in weighted_graph[current_vertex]:
+      distance = current_dist + weight
+      if distance < distances[neighbor]:
+        distances[neighbor] = distance
+        previous[neighbor] = current_vertex
+        heapq.heappush(pq, (distance, neighbor))
+
+  if distances[target] == float('inf'):
+    return float('inf'), []
+
+  path = []
+  curr = target
+  while curr is not None:
+    path.append(curr)
+    curr = previous[curr]
+  path.reverse()
+
+  return distances[target], path
+
+
+if __name__ == '__main__':
+  delivery_graph = [
+      [(1, 4), (2, 2)],  # 0 (Склад)
+      [(3, 5), (4, 10)],  # 1
+      [(5, 3)],  # 2
+      [(5, 4)],  # 3
+      [(5, 1)],  # 4
+      [],
+  ]
+
+  start_node = 0
+  target_node = 5
+  cost, route = dijkstra_delivery(delivery_graph, start_node, target_node)
+
+  print(f'\nНайкоротший шлях від {start_node} до {target_node}: {route}')
+  print(f'Мінімальна вартість доставки: {cost}')
+
+# Вивід:
+# Найкоротший шлях від 0 до 5: [0, 2, 5]
+# Мінімальна вартість доставки: 5
