@@ -1,0 +1,97 @@
+import heapq
+
+
+class DeliveryNetwork:
+
+  def __init__(self):
+    self.graph = {}
+
+  def add_road(self, u, v, weight, bidirectional=True):
+    """Додає дорогу (ребро) між пунктами доставки u та v з часом/відстанню weight."""
+    if weight < 0:
+      raise ValueError(
+          "Алгоритм Дейкстри не підтримує від'ємні ваги ребер!"
+      )
+
+    if u not in self.graph:
+      self.graph[u] = []
+    if v not in self.graph:
+      self.graph[v] = []
+
+    self.graph[u].append((v, weight))
+    if bidirectional:
+      self.graph[v].append((u, weight))
+
+  def dijkstra(self, start, end):
+    """Знаходить найкоротший маршрут від пункту start до пункту end.
+
+    Повертає кортеж: (мінімальна_вартість, список_пунктів_маршруту).
+    """
+    if start not in self.graph or end not in self.graph:
+      return float("inf"), []
+
+    distances = {node: float("inf") for node in self.graph}
+    distances[start] = 0
+
+    previous = {node: None for node in self.graph}
+
+    priority_queue = [(0, start)]
+
+    while priority_queue:
+      current_dist, current_node = heapq.heappop(priority_queue)
+
+      if current_node == end:
+        break
+
+      if current_dist > distances[current_node]:
+        continue
+
+      for neighbor, weight in self.graph[current_node]:
+        distance = current_dist + weight
+
+        if distance < distances[neighbor]:
+          distances[neighbor] = distance
+          previous[neighbor] = current_node
+          heapq.heappush(priority_queue, (distance, neighbor))
+
+    if distances[end] == float("inf"):
+      return float("inf"), []
+
+    path = []
+    current = end
+    while current is not None:
+      path.append(current)
+      current = previous[current]
+    path.reverse()
+
+    return distances[end], path
+
+
+if __name__ == "__main__":
+  network = DeliveryNetwork()
+
+  network.add_road("Склад", "Центр", 10)
+  network.add_road("Склад", "Північний", 15)
+  network.add_road("Центр", "Східний", 12)
+  network.add_road("Центр", "Південний", 15)
+  network.add_road("Північний", "Східний", 10)
+  network.add_road("Східний", "Південний", 5)
+  network.add_road("Південний", "Західний", 8)
+  network.add_road("Східний", "Західний", 20)
+
+  start_point = "Склад"
+  destination = "Західний"
+
+  min_cost, best_route = network.dijkstra(start_point, destination)
+
+  if best_route:
+    print(f"Оптимальний маршрут з '{start_point}' до '{destination}':")
+    print(" -> ".join(best_route))
+    print(f"Загальна вартість (час/відстань): {min_cost}")
+  else:
+    print(f"Маршрут між '{start_point}' та '{destination}' не існує.")
+
+Відповідь: 
+Оптимальний маршрут з 'Склад' до 'Західний':
+Склад -> Центр -> Південний -> Західний
+Загальна вартість (час/відстань): 33
